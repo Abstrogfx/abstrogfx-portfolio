@@ -1,0 +1,27 @@
+[
+  {
+    "title": "PulseBrief",
+    "tagline": "AI-assisted creative brief & campaign tracker for solo studios",
+    "whatItDoes": "Turns messy client kickoff notes into structured creative briefs, deliverable checklists, and shareable milestone links in under two minutes.",
+    "whyIBuiltIt": "I kept losing hours every week reformatting Slack threads and discovery calls into project specs, so I coded a lightweight tool built around how designers actually ship.",
+    "screenshots": [
+      "/images/projects/project-01/cover-02.jpg",
+      "/images/projects/project-01/cover-04.jpg",
+      "/images/projects/project-01/image-03.jpg"
+    ],
+    "videoDemoUrl": "/images/projects/project-01/video-01.mp4",
+    "liveUrl": "https://abstrogfx.com"
+  },
+  {
+    "title": "PaletteFlow",
+    "tagline": "Instant dark/light design token generator & contrast auditor",
+    "whatItDoes": "Generates accessible surface, border, and accent scales from a single seed color and exports ready-to-paste CSS variables and Figma tokens.",
+    "whyIBuiltIt": "Most palette tools look great in isolation but fall apart on dark UI surfaces. I built PaletteFlow to preview real component contrast before writing a line of CSS.",
+    "screenshots": [
+      "/images/projects/project-01/cover-01.jpg",
+      "/images/projects/project-01/cover-03.jpg"
+    ],
+    "videoDemoUrl": "",
+    "liveUrl": "https://abstrogfx.com"
+  }
+]

@@ -1,0 +1,146 @@
+media:
+  input: public/images/portfolio
+  output: /images/portfolio
+  categories:
+    - image
+    - video
+
+content:
+  - name: branding
+    label: Branding (Featured)
+    type: file
+    path: src/content/branding.json
+    format: json
+    list: true
+    fields:
+      - name: title
+        label: Project Title
+        type: string
+        required: true
+      - name: client
+        label: Client Name
+        type: string
+        required: true
+      - name: coverImage
+        label: Cover Image
+        type: image
+        required: true
+      - name: summary
+        label: Summary
+        type: text
+        required: true
+      - name: media
+        label: Case Study Slides
+        type: object
+        list: true
+        fields:
+          - name: type
+            label: Media Type
+            type: select
+            required: true
+            default: image
+            options:
+              values:
+                - name: image
+                  label: Image or GIF
+                - name: video
+                  label: Muted Autoplay Video
+          - name: url
+            label: Media File
+            type: file
+            required: true
+            options:
+              categories:
+                - image
+                - video
+
+  - name: apps
+    label: Apps
+    type: file
+    path: src/content/apps.json
+    format: json
+    list: true
+    fields:
+      - name: title
+        label: App Title
+        type: string
+        required: true
+      - name: tagline
+        label: Tagline
+        type: string
+        required: true
+      - name: whatItDoes
+        label: What It Does
+        type: text
+        required: true
+      - name: whyIBuiltIt
+        label: Why I Built It
+        type: text
+        required: true
+      - name: screenshots
+        label: Screenshots
+        type: image
+        list: true
+      - name: videoDemoUrl
+        label: Video Demo URL or Path
+        type: string
+        description: Optional video URL or uploaded path (e.g. /images/portfolio/demo.mp4)
+      - name: liveUrl
+        label: Live App URL
+        type: string
+
+  - name: websites
+    label: Websites
+    type: file
+    path: src/content/websites.json
+    format: json
+    list: true
+    fields:
+      - name: title
+        label: Website Title
+        type: string
+        required: true
+      - name: description
+        label: Description
+        type: text
+        required: true
+      - name: screenshot
+        label: Website Screenshot
+        type: image
+        required: true
+      - name: liveDemoUrl
+        label: Live Demo URL
+        type: string
+        required: true
+
+  - name: logos
+    label: Logos
+    type: file
+    path: src/content/logos.json
+    format: json
+    list: true
+    fields:
+      - name: clientName
+        label: Client Name
+        type: string
+        required: true
+      - name: image
+        label: Logo Image
+        type: image
+        required: true
+
+  - name: social
+    label: Social Media
+    type: file
+    path: src/content/social.json
+    format: json
+    list: true
+    fields:
+      - name: title
+        label: Design Title
+        type: string
+        required: true
+      - name: image
+        label: Design Image (4:5)
+        type: image
+        required: true

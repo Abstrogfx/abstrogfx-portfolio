@@ -244,3 +244,59 @@ export interface Gallery extends BasePageConfig {
     orientation: string;
   }>;
 }
+
+/**
+ * Contact section configuration.
+ */
+export interface Contact {
+  display: boolean;
+  label: string;
+  headline: React.ReactNode;
+  description: React.ReactNode;
+  ctaLabel: string;
+  email: string;
+  availability?: string;
+}
+
+/**
+ * CMS-friendly portfolio item schemas (src/content/*.json).
+ */
+export type BrandingMediaItem = {
+  type: "image" | "video";
+  url: string;
+};
+
+export type BrandingItem = {
+  title: string;
+  client: string;
+  coverImage: string;
+  summary: string;
+  media: BrandingMediaItem[];
+};
+
+export type AppItem = {
+  title: string;
+  tagline: string;
+  whyIBuiltIt: string;
+  whatItDoes: string;
+  screenshots: string[];
+  videoDemoUrl: string;
+  liveUrl: string;
+};
+
+export type WebsiteItem = {
+  title: string;
+  description: string;
+  screenshot: string;
+  liveDemoUrl: string;
+};
+
+export type LogoItem = {
+  clientName: string;
+  image: string;
+};
+
+export type SocialItem = {
+  title: string;
+  image: string;
+};

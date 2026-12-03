@@ -5,14 +5,14 @@ import { Fragment, useEffect, useState } from "react";
 
 import { Fade, Flex, Line, Row, ToggleButton } from "@once-ui-system/core";
 
-import { routes, display, person, about, blog, work, gallery } from "@/resources";
+import { routes, display, person, work, contact } from "@/resources";
 import type { IconName } from "@/resources/icons";
 import { ThemeToggle } from "./ThemeToggle";
 import styles from "./Header.module.scss";
 
 type TimeDisplayProps = {
   timeZone: string;
-  locale?: string; // Optionally allow locale, defaulting to 'en-GB'
+  locale?: string;
 };
 
 const TimeDisplay: React.FC<TimeDisplayProps> = ({ timeZone, locale = "en-GB" }) => {
@@ -43,13 +43,9 @@ const TimeDisplay: React.FC<TimeDisplayProps> = ({ timeZone, locale = "en-GB" })
 
 export default TimeDisplay;
 
-// Pages in the menu, in order. A page shows when its route is enabled in
-// src/resources/once-ui.config.ts; add a page here to give it a menu item.
-const navItems: { href: keyof typeof routes; icon: IconName; label: string }[] = [
-  { href: "/about", icon: "person", label: about.label },
-  { href: "/work", icon: "grid", label: work.label },
-  { href: "/blog", icon: "book", label: blog.label },
-  { href: "/gallery", icon: "gallery", label: gallery.label },
+const navItems: { href: string; icon: IconName; label: string; matchPath?: string }[] = [
+  { href: "/#work", icon: "grid", label: work.label, matchPath: "/work" },
+  { href: "/#contact", icon: "email", label: contact.label },
 ];
 
 export const Header = () => {
@@ -83,7 +79,7 @@ export const Header = () => {
         }}
       >
         <Row paddingLeft="12" fillWidth vertical="center" textVariant="body-default-s">
-          {display.location && <Row s={{ hide: true }}>{person.location}</Row>}
+          {display.location && <Row s={{ hide: true }}>{person.name}</Row>}
         </Row>
         <Row fillWidth horizontal="center">
           <Row
@@ -105,29 +101,26 @@ export const Header = () => {
                 />
               )}
               <Line background="neutral-alpha-medium" vert maxHeight="24" />
-              {navItems.map(
-                (item) =>
-                  routes[item.href] && (
-                    <Fragment key={item.href}>
-                      <Row s={{ hide: true }}>
-                        <ToggleButton
-                          prefixIcon={item.icon}
-                          href={item.href}
-                          label={item.label}
-                          selected={pathname.startsWith(item.href)}
-                        />
-                      </Row>
-                      <Row hide s={{ hide: false }}>
-                        <ToggleButton
-                          prefixIcon={item.icon}
-                          href={item.href}
-                          aria-label={item.label}
-                          selected={pathname.startsWith(item.href)}
-                        />
-                      </Row>
-                    </Fragment>
-                  ),
-              )}
+              {navItems.map((item) => (
+                <Fragment key={item.href}>
+                  <Row s={{ hide: true }}>
+                    <ToggleButton
+                      prefixIcon={item.icon}
+                      href={item.href}
+                      label={item.label}
+                      selected={Boolean(item.matchPath && pathname.startsWith(item.matchPath))}
+                    />
+                  </Row>
+                  <Row hide s={{ hide: false }}>
+                    <ToggleButton
+                      prefixIcon={item.icon}
+                      href={item.href}
+                      aria-label={item.label}
+                      selected={Boolean(item.matchPath && pathname.startsWith(item.matchPath))}
+                    />
+                  </Row>
+                </Fragment>
+              ))}
               {display.themeSwitcher && (
                 <>
                   <Line background="neutral-alpha-medium" vert maxHeight="24" />

@@ -12,6 +12,15 @@ import {
   HiOutlineDocument,
   HiOutlineGlobeAsiaAustralia,
   HiOutlineRocketLaunch,
+  HiXMark,
+  HiPlay,
+  HiCodeBracket,
+  HiSparkles,
+  HiSwatch,
+  HiShare,
+  HiArrowsPointingOut,
+  HiChevronDown,
+  HiCheck,
 } from "react-icons/hi2";
 
 import {
@@ -72,6 +81,15 @@ export const iconLibrary = {
   reddit: FaReddit,
   telegram: FaTelegram,
   instagram: FaInstagram,
+  close: HiXMark,
+  play: HiPlay,
+  code: HiCodeBracket,
+  sparkles: HiSparkles,
+  swatch: HiSwatch,
+  share: HiShare,
+  expand: HiArrowsPointingOut,
+  chevronDown: HiChevronDown,
+  check: HiCheck,
 } satisfies Record<string, IconType>;
 
 export type IconLibrary = typeof iconLibrary;

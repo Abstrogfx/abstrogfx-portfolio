@@ -1,0 +1,48 @@
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  width: 100%;
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.formWrap {
+  position: relative;
+  width: 100%;
+  max-width: 36rem;
+}
+
+.successState {
+  width: 100%;
+  max-width: 34rem;
+  padding: 2rem 1.5rem;
+  border-radius: var(--radius-l);
+  border: 1px solid var(--brand-alpha-medium);
+  background: var(--brand-alpha-weak);
+  animation: successEnter 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.successIconCircle {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--brand-alpha-medium);
+  border: 1px solid var(--brand-border-medium);
+}
+
+@keyframes successEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

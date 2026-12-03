@@ -1,0 +1,46 @@
+[
+  {
+    "title": "Kinetix Audio: Brand Identity & Motion System",
+    "client": "Kinetix Labs",
+    "coverImage": "/images/projects/project-01/cover-01.jpg",
+    "summary": "Complete visual identity, packaging direction, and motion language for an independent spatial-audio hardware studio.",
+    "media": [
+      {
+        "type": "image",
+        "url": "/images/projects/project-01/cover-01.jpg"
+      },
+      {
+        "type": "video",
+        "url": "/images/projects/project-01/video-01.mp4"
+      },
+      {
+        "type": "image",
+        "url": "/images/projects/project-01/cover-02.jpg"
+      },
+      {
+        "type": "image",
+        "url": "/images/projects/project-01/image-01.jpg"
+      }
+    ]
+  },
+  {
+    "title": "Solstice Roast: Packaging & Retail Identity",
+    "client": "Solstice Coffee Co.",
+    "coverImage": "/images/projects/project-01/cover-03.jpg",
+    "summary": "Warm editorial typography, tactile packaging systems, and launch campaign visuals for a specialty small-batch roaster.",
+    "media": [
+      {
+        "type": "image",
+        "url": "/images/projects/project-01/cover-03.jpg"
+      },
+      {
+        "type": "image",
+        "url": "/images/projects/project-01/cover-04.jpg"
+      },
+      {
+        "type": "image",
+        "url": "/images/projects/project-01/image-02.jpg"
+      }
+    ]
+  }
+]
