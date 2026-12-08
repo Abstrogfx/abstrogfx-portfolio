@@ -1,25 +1,27 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
-import {
-  Badge,
-  Button,
-  Column,
-  Heading,
-  IconButton,
-  Row,
-  SegmentedControl,
-  Tag,
-  Text,
-} from "@once-ui-system/core";
 import galleryData from "@/content/telegram-gallery.json";
 import {
   type TelegramChannelData,
   type TelegramGalleryIndex,
   type TelegramGalleryItem,
   getTelegramMediaUrl,
+  normalizeGalleryChannels,
 } from "@/utils/telegramMedia";
+import {
+  Badge,
+  Button,
+  Column,
+  Heading,
+  Icon,
+  IconButton,
+  Row,
+  SegmentedControl,
+  Tag,
+  Text,
+} from "@once-ui-system/core";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import styles from "./CreationsExhibition.module.scss";
 
 type MediaFilter = "all" | "photo" | "video";
@@ -35,9 +37,9 @@ const LOAD_MORE_STEP = 16;
 const HOVER_DEBOUNCE_MS = 180;
 
 const SHORT_CHAPTER_LABELS: Record<string, string> = {
+  MinimaMaxima: "Minima Maxima",
   BrutalistArchitecture: "Brutalist Architecture",
   SurrealCubes: "Surreal Cubes",
-  MinimaMaxima: "Minima Maxima",
 };
 
 const typedGallery = galleryData as TelegramGalleryIndex;
@@ -64,11 +66,9 @@ function formatShortDate(iso: string | null): string | null {
 }
 
 export function CreationsExhibition() {
-  const channels = typedGallery.channels;
+  const channels = useMemo(() => normalizeGalleryChannels(typedGallery.channels), []);
   const [filter, setFilter] = useState<MediaFilter>("all");
-  const [activeChapter, setActiveChapter] = useState<string>(
-    channels[0]?.handle || "BrutalistArchitecture",
-  );
+  const [activeChapter, setActiveChapter] = useState<string>(channels[0]?.handle || "MinimaMaxima");
   const [visibleCounts, setVisibleCounts] = useState<Record<string, number>>(() =>
     Object.fromEntries(channels.map((c) => [c.handle, INITIAL_ITEMS_PER_CHANNEL])),
   );
@@ -146,9 +146,7 @@ export function CreationsExhibition() {
       } else if (event.key === "ArrowRight") {
         event.preventDefault();
         setLightbox((prev) =>
-          prev
-            ? { ...prev, index: (prev.index + 1) % prev.items.length }
-            : null,
+          prev ? { ...prev, index: (prev.index + 1) % prev.items.length } : null,
         );
       } else if (event.key === "ArrowLeft") {
         event.preventDefault();
@@ -197,16 +195,31 @@ export function CreationsExhibition() {
     <div className={styles.exhibitionRoot}>
       {/* Exhibition Hero Header */}
       <Column fillWidth horizontal="center" align="center" gap="16" paddingTop="16">
-        <Badge
-          arrow={false}
-          background="brand-alpha-weak"
-          onBackground="brand-strong"
-          paddingX="12"
-          paddingY="4"
-          textVariant="label-strong-xs"
-        >
-          Curated Exhibition · {totalIndexedWorks} Indexed Works
-        </Badge>
+        <Row gap="8" horizontal="center" vertical="center" wrap>
+          <Badge
+            arrow={false}
+            background="brand-alpha-weak"
+            onBackground="brand-strong"
+            paddingX="12"
+            paddingY="4"
+            textVariant="label-strong-xs"
+          >
+            <Row gap="8" vertical="center">
+              <Icon name="sparkles" size="xs" />
+              <span>Created with Generative AI</span>
+            </Row>
+          </Badge>
+          <Badge
+            arrow={false}
+            background="neutral-alpha-weak"
+            onBackground="neutral-strong"
+            paddingX="12"
+            paddingY="4"
+            textVariant="label-default-xs"
+          >
+            {totalIndexedWorks} Works · 3 Curated Channels
+          </Badge>
+        </Row>
         <Heading as="h1" variant="display-strong-l" wrap="balance" align="center">
           Visual Creations &amp; Channels
         </Heading>
@@ -215,10 +228,10 @@ export function CreationsExhibition() {
           onBackground="neutral-weak"
           align="center"
           wrap="balance"
-          style={{ maxWidth: "40rem" }}
+          style={{ maxWidth: "42rem" }}
         >
-          Three ongoing visual study channels across brutalist concrete architecture, surreal 3D
-          motion loops, and stripped-back minimalist composition.
+          Every artwork, architectural study, and 3D motion piece in this gallery is imagined,
+          directed, and created using Generative AI tools across three ongoing collections.
         </Text>
       </Column>
 
@@ -261,9 +274,7 @@ export function CreationsExhibition() {
       {channels.map((channel, chapterIdx) => {
         const chapterNum = String(chapterIdx + 1).padStart(2, "0");
         const filteredItems =
-          filter === "all"
-            ? channel.items
-            : channel.items.filter((item) => item.type === filter);
+          filter === "all" ? channel.items : channel.items.filter((item) => item.type === filter);
 
         const limit = visibleCounts[channel.handle] ?? INITIAL_ITEMS_PER_CHANNEL;
         const visibleItems = filteredItems.slice(0, limit);
@@ -271,14 +282,17 @@ export function CreationsExhibition() {
 
         // Distribute visible items into 4 stable columns so "Load More" appends
         // smoothly at the bottom without reflowing previously rendered thumbnails.
-        const columns: { item: TelegramGalleryItem; flatIndex: number }[][] = [
-          [],
-          [],
-          [],
-          [],
+        const columns: {
+          id: string;
+          entries: { item: TelegramGalleryItem; flatIndex: number }[];
+        }[] = [
+          { id: `${channel.handle}-col-0`, entries: [] },
+          { id: `${channel.handle}-col-1`, entries: [] },
+          { id: `${channel.handle}-col-2`, entries: [] },
+          { id: `${channel.handle}-col-3`, entries: [] },
         ];
         visibleItems.forEach((item, idx) => {
-          columns[idx % 4].push({ item, flatIndex: idx });
+          columns[idx % 4].entries.push({ item, flatIndex: idx });
         });
 
         return (
@@ -329,17 +343,13 @@ export function CreationsExhibition() {
             {visibleItems.length > 0 ? (
               <>
                 <div className={styles.masonryGrid}>
-                  {columns.map((colItems, colIdx) => (
-                    <div key={colIdx} className={styles.masonryColumn}>
-                      {colItems.map(({ item, flatIndex }) => {
+                  {columns.map((col) => (
+                    <div key={col.id} className={styles.masonryColumn}>
+                      {col.entries.map(({ item, flatIndex }) => {
                         const cardKey = `${channel.handle}/${item.postId}`;
                         const isVideo = item.type === "video";
                         const isHoveredVideo = isVideo && hoveredVideoKey === cardKey;
-                        const thumbUrl = getTelegramMediaUrl(
-                          "thumb",
-                          channel.handle,
-                          item.postId,
-                        );
+                        const thumbUrl = getTelegramMediaUrl("thumb", channel.handle, item.postId);
 
                         return (
                           <button
@@ -369,8 +379,7 @@ export function CreationsExhibition() {
                               <img
                                 src={thumbUrl}
                                 alt={
-                                  item.caption ||
-                                  `${channel.title} visual study #${item.postId}`
+                                  item.caption || `${channel.title} visual study #${item.postId}`
                                 }
                                 loading="lazy"
                                 decoding="async"
@@ -382,11 +391,7 @@ export function CreationsExhibition() {
                               {isHoveredVideo && (
                                 <video
                                   className={`${styles.hoverVideoOverlay} ${hoverVideoPlaying ? styles.hoverVideoReady : ""}`}
-                                  src={getTelegramMediaUrl(
-                                    "full",
-                                    channel.handle,
-                                    item.postId,
-                                  )}
+                                  src={getTelegramMediaUrl("full", channel.handle, item.postId)}
                                   onPlaying={() => setHoverVideoPlaying(true)}
                                   onContextMenu={(e) => e.preventDefault()}
                                   controlsList="nodownload noplaybackrate noremoteplayback"
@@ -434,8 +439,7 @@ export function CreationsExhibition() {
                         setVisibleCounts((prev) => ({
                           ...prev,
                           [channel.handle]:
-                            (prev[channel.handle] ?? INITIAL_ITEMS_PER_CHANNEL) +
-                            LOAD_MORE_STEP,
+                            (prev[channel.handle] ?? INITIAL_ITEMS_PER_CHANNEL) + LOAD_MORE_STEP,
                         }))
                       }
                     >
@@ -482,24 +486,23 @@ export function CreationsExhibition() {
         activeLightboxItem &&
         typeof document !== "undefined" &&
         createPortal(
-          <div
+          <dialog
+            open
             className={styles.lightboxBackdrop}
-            role="dialog"
             aria-modal="true"
             aria-label={`${lightbox.channel.title} artwork #${activeLightboxItem.postId}`}
-            onClick={() => setLightbox(null)}
             onContextMenu={(e) => e.preventDefault()}
           >
-            <div
-              className={styles.lightboxTopBar}
-              onClick={(e) => e.stopPropagation()}
-            >
+            <button
+              type="button"
+              className={styles.lightboxDismissLayer}
+              aria-label="Close lightbox"
+              onClick={() => setLightbox(null)}
+            />
+
+            <div className={styles.lightboxTopBar}>
               <Row gap="12" vertical="center" wrap>
-                <Badge
-                  arrow={false}
-                  background="brand-alpha-weak"
-                  onBackground="brand-strong"
-                >
+                <Badge arrow={false} background="brand-alpha-weak" onBackground="brand-strong">
                   @{lightbox.channel.handle}
                 </Badge>
                 <Text variant="label-default-s" onBackground="neutral-weak">
@@ -518,10 +521,7 @@ export function CreationsExhibition() {
 
             <div className={styles.lightboxStage}>
               {lightbox.items.length > 1 && (
-                <div
-                  className={styles.lightboxNavPrev}
-                  onClick={(e) => e.stopPropagation()}
-                >
+                <div className={styles.lightboxNavPrev}>
                   <IconButton
                     icon="chevronLeft"
                     variant="secondary"
@@ -532,9 +532,7 @@ export function CreationsExhibition() {
                         prev
                           ? {
                               ...prev,
-                              index:
-                                (prev.index - 1 + prev.items.length) %
-                                prev.items.length,
+                              index: (prev.index - 1 + prev.items.length) % prev.items.length,
                             }
                           : null,
                       )
@@ -566,15 +564,10 @@ export function CreationsExhibition() {
                   muted
                   controls
                   playsInline
-                  onClick={(e) => e.stopPropagation()}
                   onContextMenu={(e) => e.preventDefault()}
                 />
               ) : (
-                <div
-                  className={styles.lightboxImageWrap}
-                  onClick={(e) => e.stopPropagation()}
-                  onContextMenu={(e) => e.preventDefault()}
-                >
+                <div className={styles.lightboxImageWrap} onContextMenu={(e) => e.preventDefault()}>
                   <img
                     key={`${lightbox.channel.handle}-${activeLightboxItem.postId}`}
                     className={`${styles.lightboxMedia} ${styles.lightboxImageProtected}`}
@@ -600,10 +593,7 @@ export function CreationsExhibition() {
               )}
 
               {lightbox.items.length > 1 && (
-                <div
-                  className={styles.lightboxNavNext}
-                  onClick={(e) => e.stopPropagation()}
-                >
+                <div className={styles.lightboxNavNext}>
                   <IconButton
                     icon="chevronRight"
                     variant="secondary"
@@ -624,10 +614,7 @@ export function CreationsExhibition() {
               )}
             </div>
 
-            <div
-              className={styles.lightboxBottomBar}
-              onClick={(e) => e.stopPropagation()}
-            >
+            <div className={styles.lightboxBottomBar}>
               <Column gap="4" style={{ maxWidth: "42rem" }}>
                 {activeLightboxItem.caption ? (
                   <Text variant="body-default-m" onBackground="neutral-strong">
@@ -635,7 +622,7 @@ export function CreationsExhibition() {
                   </Text>
                 ) : (
                   <Text variant="body-default-s" onBackground="neutral-weak">
-                    {lightbox.channel.title} · #{activeLightboxItem.postId}
+                    {lightbox.channel.title} · Generative AI · #{activeLightboxItem.postId}
                   </Text>
                 )}
                 {activeLightboxItem.date && (
@@ -655,7 +642,7 @@ export function CreationsExhibition() {
                 Open Post on Telegram ↗
               </Button>
             </div>
-          </div>,
+          </dialog>,
           document.body,
         )}
     </div>

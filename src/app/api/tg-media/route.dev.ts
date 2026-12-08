@@ -1,9 +1,9 @@
-import { type NextRequest } from "next/server";
+import type { NextRequest } from "next/server";
 
 const ALLOWED_CHANNELS = new Map<string, string>([
+  ["minimamaxima", "MinimaMaxima"],
   ["brutalistarchitecture", "BrutalistArchitecture"],
   ["surrealcubes", "SurrealCubes"],
-  ["minimamaxima", "MinimaMaxima"],
 ]);
 
 const CORS_HEADERS: Record<string, string> = {
@@ -12,32 +12,73 @@ const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Headers": "Range",
 };
 
-function extractMediaUrl(
+const USER_AGENT = "Mozilla/5.0 (compatible; AbstrogfxGalleryProxy/2.0)";
+
+function extractExactPostMedia(
   html: string,
   canonicalChannel: string,
   postId: string,
-  mode: "thumb" | "full",
+  isFullMode: boolean,
 ): string | null {
-  const anchorRe = new RegExp(
-    `<a[^>]+href="https://t\\.me/${canonicalChannel}/${postId}(?:\\?[^"]*)?"[^>]*>[\\s\\S]*?</a>`,
-    "gi",
+  const mediaAnchorRe =
+    /<a\b[^>]*class="[^"]*(?:tgme_widget_message_photo_wrap|tgme_widget_message_video_player)[^"]*"[^>]*>[\s\S]*?<\/a>/gi;
+  const targetHrefRe = new RegExp(
+    `href="https:\\/\\/t\\.me\\/${canonicalChannel}\\/${postId}(?:\\?[^"]*)?"`,
+    "i",
   );
-  const anchorMatches = [...html.matchAll(anchorRe)].map((m) => m[0]);
-  const scopedHtml =
-    anchorMatches.find(
-      (a) => a.includes("background-image:url") || a.includes("<video"),
-    ) || html;
 
-  if (mode === "full") {
-    const videoMatch = scopedHtml.match(/<video[^>]+src="([^"]+)"/i);
+  const allMediaAnchors = [...html.matchAll(mediaAnchorRe)].map((m) => m[0]);
+  const exactAnchor = allMediaAnchors.find((anchor) => targetHrefRe.test(anchor));
+
+  if (!exactAnchor) {
+    if (allMediaAnchors.length > 1) return null;
+    const postMarkerRe = new RegExp(
+      `data-post="${canonicalChannel}\\/${postId}"|href="https:\\/\\/t\\.me\\/${canonicalChannel}\\/${postId}(?:\\?[^"]*)?"`,
+      "i",
+    );
+    if (!postMarkerRe.test(html)) return null;
+  }
+
+  const targetHtml = exactAnchor || html;
+
+  if (isFullMode) {
+    const videoMatch = targetHtml.match(/<video[^>]+src="([^"]+)"/i);
     if (videoMatch) return videoMatch[1];
   }
 
-  const bgMatches = [...scopedHtml.matchAll(/background-image:url\('([^']+)'\)/gi)];
+  const bgMatches = [...targetHtml.matchAll(/background-image:url\('([^']+)'\)/gi)];
   if (bgMatches.length > 0) {
-    return mode === "thumb"
-      ? bgMatches[0][1]
-      : bgMatches[bgMatches.length - 1][1];
+    return isFullMode ? bgMatches[bgMatches.length - 1][1] : bgMatches[0][1];
+  }
+
+  return null;
+}
+
+async function resolveTelegramMediaUrl(
+  canonicalChannel: string,
+  postId: string,
+  isFullMode: boolean,
+): Promise<string | null> {
+  const embedUrl = `https://t.me/${canonicalChannel}/${postId}?embed=1&mode=tme&single=1`;
+  const embedRes = await fetch(embedUrl, {
+    headers: { "User-Agent": USER_AGENT },
+    next: { revalidate: 3600 },
+  });
+  if (embedRes.ok) {
+    const embedHtml = await embedRes.text();
+    const urlFromEmbed = extractExactPostMedia(embedHtml, canonicalChannel, postId, isFullMode);
+    if (urlFromEmbed) return urlFromEmbed;
+  }
+
+  const feedUrl = `https://t.me/s/${canonicalChannel}/${postId}`;
+  const feedRes = await fetch(feedUrl, {
+    headers: { "User-Agent": USER_AGENT },
+    next: { revalidate: 3600 },
+  });
+  if (feedRes.ok) {
+    const feedHtml = await feedRes.text();
+    const urlFromFeed = extractExactPostMedia(feedHtml, canonicalChannel, postId, isFullMode);
+    if (urlFromFeed) return urlFromFeed;
   }
 
   return null;
@@ -49,7 +90,8 @@ export async function OPTIONS() {
 
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
-  const mode = searchParams.get("mode") === "full" ? "full" : "thumb";
+  const rawMode = searchParams.get("mode") || "thumb";
+  const isFullMode = rawMode === "full" || rawMode === "media";
   const rawChannel = (searchParams.get("channel") || "").trim();
   const postId = (searchParams.get("id") || "").trim();
 
@@ -61,23 +103,7 @@ export async function GET(request: NextRequest) {
     });
   }
 
-  const embedUrl = `https://t.me/${canonicalChannel}/${postId}?embed=1&mode=tme&single=1`;
-  const embedRes = await fetch(embedUrl, {
-    headers: {
-      "User-Agent": "Mozilla/5.0 (compatible; AbstrogfxGalleryProxy/1.0)",
-    },
-    next: { revalidate: 3600 },
-  });
-
-  if (!embedRes.ok) {
-    return new Response("Failed to fetch Telegram embed", {
-      status: 502,
-      headers: CORS_HEADERS,
-    });
-  }
-
-  const html = await embedRes.text();
-  const mediaUrl = extractMediaUrl(html, canonicalChannel, postId, mode);
+  const mediaUrl = await resolveTelegramMediaUrl(canonicalChannel, postId, isFullMode);
 
   if (!mediaUrl) {
     return new Response("Media not found in post", {
@@ -109,11 +135,9 @@ export async function GET(request: NextRequest) {
     "Content-Type",
     mediaRes.headers.get("Content-Type") || "application/octet-stream",
   );
-  responseHeaders.set(
-    "Cache-Control",
-    "public, max-age=2592000, s-maxage=2592000, immutable",
-  );
+  responseHeaders.set("Cache-Control", "public, max-age=2592000, s-maxage=2592000, immutable");
   responseHeaders.set("Accept-Ranges", "bytes");
+  responseHeaders.set("X-Abstrogfx-Post", `${canonicalChannel}/${postId}`);
 
   for (const headerName of ["Content-Length", "Content-Range", "ETag"]) {
     const val = mediaRes.headers.get(headerName);

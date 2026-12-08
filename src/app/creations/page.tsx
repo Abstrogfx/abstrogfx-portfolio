@@ -1,11 +1,11 @@
-import { Column, Meta, Schema } from "@once-ui-system/core";
-import { baseURL, home, person } from "@/resources";
 import { CreationsExhibition } from "@/components/creations/CreationsExhibition";
+import { baseURL, home, person } from "@/resources";
+import { Column, Meta, Schema } from "@once-ui-system/core";
 
 const creationsMeta = {
-  title: `Visual Creations & Channels | ${person.name}`,
+  title: `Visual Creations & Generative AI Art | ${person.name}`,
   description:
-    "Curated exhibition across Brutalist Architecture, Surreal Cubes 3D motion loops, and Minima Maxima.",
+    "Generative AI artworks, minimalist compositions, brutalist architectural studies, and surreal 3D motion loops curated across Minima Maxima, Brutalist Architecture, and Surreal Cubes.",
   path: "/creations",
 };
 

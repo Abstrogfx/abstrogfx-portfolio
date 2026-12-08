@@ -27,27 +27,35 @@ const CAPTION_MAX_LENGTH = 140;
 const USER_AGENT =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
 
-// Display order matters: this is the order channels appear on the site.
+// Display order matters: 01 Minima Maxima -> 02 Brutalist Architecture -> 03 Surreal Cubes.
 const CHANNELS = [
-  {
-    handle: "BrutalistArchitecture",
-    title: "Brutalist Architecture",
-    subtitle: "Exploring concrete buildings through a lens that isn't just gray.",
-    tag: "Architectural Curation & Visual Study",
-  },
-  {
-    handle: "SurrealCubes",
-    title: "Cubes: 3D Artworks & Surrealism",
-    subtitle: "Minimalist & surreal 3D motion loops, glass geometry, and spatial studies.",
-    tag: "3D Motion & Surrealism",
-  },
   {
     handle: "MinimaMaxima",
     title: "Minima Maxima",
-    subtitle: "Minimalist artistic creations and stripped-back visual composition.",
-    tag: "Minimalist Art",
+    subtitle:
+      "Minimalist Generative AI creations, sculptural forms, and stripped-back visual composition.",
+    tag: "Generative AI · Minimalist Art",
+  },
+  {
+    handle: "BrutalistArchitecture",
+    title: "Brutalist Architecture",
+    subtitle:
+      "Generative AI architectural studies exploring monolithic concrete through a lens that isn't just gray.",
+    tag: "Generative AI · Architectural Study",
+  },
+  {
+    handle: "SurrealCubes",
+    title: "Surreal Cubes",
+    subtitle:
+      "Generative AI 3D motion loops, glass geometry, and surreal spatial studies.",
+    tag: "Generative AI · 3D Motion & Surrealism",
   },
 ];
+
+// Posts explicitly excluded per channel (e.g. non-brutalist posts in @BrutalistArchitecture).
+const EXCLUDED_POST_IDS = {
+  brutalistarchitecture: new Set([330, 331]),
+};
 
 // Common ratios to snap to, so the frontend gets clean "4/5" style values.
 const COMMON_RATIOS = [
@@ -155,20 +163,30 @@ function parseMessage(chunk, handle) {
   const items = [];
   const seenIds = new Set();
 
+  const isGroupedAlbum = /tgme_widget_message_grouped/.test(chunk);
+
   // Every media element in Telegram's preview is an <a> with one of these classes.
+  // In grouped albums (.tgme_widget_message_grouped), each child <a> carries its own
+  // unique postId in href="https://t.me/<handle>/<postId>?single" plus its own
+  // thumbnail background-image and/or <video> child.
   const anchorRe =
-    /<a class="(tgme_widget_message_photo_wrap|tgme_widget_message_video_player)[^"]*"([^>]*)>([\s\S]*?)<\/a>/g;
+    /<a class="([^"]*(?:tgme_widget_message_photo_wrap|tgme_widget_message_video_player)[^"]*)"([^>]*)>([\s\S]*?)<\/a>/g;
 
   let match;
   while ((match = anchorRe.exec(chunk)) !== null) {
-    const [, kind, attrs, inner] = match;
+    const [, classAttr, attrs, inner] = match;
 
-    const hrefMatch = attrs.match(/href="https:\/\/t\.me\/[^/]+\/(\d+)/);
+    const hrefMatch = attrs.match(
+      new RegExp(`href="https:\\/\\/t\\.me\\/${handle}\\/(\\d+)(?:\\?[^"]*)?"`, "i"),
+    ) || attrs.match(/href="https:\/\/t\.me\/[^/]+\/(\d+)(?:\?[^"]*)?"/i);
+
+    // Never collapse multiple album children onto the parent messageId.
+    if (!hrefMatch && isGroupedAlbum) continue;
     const postId = hrefMatch ? Number(hrefMatch[1]) : messageId;
     if (seenIds.has(postId)) continue;
 
     const isVideo =
-      kind === "tgme_widget_message_video_player" ||
+      classAttr.includes("tgme_widget_message_video_player") ||
       /tgme_widget_message_video_wrap|<video\b|message_video_duration/.test(inner);
 
     const durationMatch = inner.match(
@@ -269,11 +287,13 @@ async function crawlChannel(channel) {
     }
 
     let lowestId = Infinity;
+    const excludedSet = EXCLUDED_POST_IDS[handle.toLowerCase()] || new Set();
     for (const chunk of chunks) {
       const { messageId, items } = parseMessage(chunk, handle);
       if (messageId !== null && messageId < lowestId) lowestId = messageId;
       for (const item of items) {
         if (item.postId < lowestId) lowestId = item.postId;
+        if (excludedSet.has(item.postId)) continue;
         if (!itemsById.has(item.postId)) itemsById.set(item.postId, item);
       }
     }

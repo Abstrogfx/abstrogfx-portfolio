@@ -1,48 +1,46 @@
 "use client";
 
-import Link from "next/link";
-import { Badge, Button, Column, Heading, Row, Tag, Text } from "@once-ui-system/core";
 import galleryData from "@/content/telegram-gallery.json";
-import { type TelegramGalleryIndex, getTelegramMediaUrl } from "@/utils/telegramMedia";
+import {
+  type TelegramGalleryIndex,
+  getTelegramMediaUrl,
+  normalizeGalleryChannels,
+} from "@/utils/telegramMedia";
+import { Badge, Button, Column, Heading, Icon, Row, Tag, Text } from "@once-ui-system/core";
+import Link from "next/link";
 import styles from "./CreationsTeaser.module.scss";
 
 const typedGallery = galleryData as TelegramGalleryIndex;
 
 export function CreationsTeaser() {
-  const channels = typedGallery.channels;
+  const channels = normalizeGalleryChannels(typedGallery.channels);
   const totalWorks = channels.reduce((sum, c) => sum + c.counts.total, 0);
 
-  // Pick 1 preview thumbnail from each of the 3 channels (falling back if empty).
+  // Pick 1 preview thumbnail from each channel in exact 01 -> 02 -> 03 display order.
   const previewSamples: { channel: string; postId: number; label: string }[] = [];
+  const minima = channels.find((c) => c.handle === "MinimaMaxima");
   const brutalist = channels.find((c) => c.handle === "BrutalistArchitecture");
   const cubes = channels.find((c) => c.handle === "SurrealCubes");
-  const minima = channels.find((c) => c.handle === "MinimaMaxima");
 
+  if (minima?.items[0]) {
+    previewSamples.push({
+      channel: minima.handle,
+      postId: minima.items[0].postId,
+      label: "01 Minima Maxima",
+    });
+  }
   if (brutalist?.items[0]) {
     previewSamples.push({
       channel: brutalist.handle,
       postId: brutalist.items[0].postId,
-      label: "01 Brutalist",
+      label: "02 Brutalist",
     });
   }
   if (cubes?.items[0]) {
     previewSamples.push({
       channel: cubes.handle,
       postId: cubes.items[0].postId,
-      label: "02 Surreal Cubes",
-    });
-  }
-  if (minima?.items[0]) {
-    previewSamples.push({
-      channel: minima.handle,
-      postId: minima.items[0].postId,
-      label: "03 Minima Maxima",
-    });
-  } else if (brutalist?.items[2]) {
-    previewSamples.push({
-      channel: brutalist.handle,
-      postId: brutalist.items[2].postId,
-      label: "03 Study",
+      label: "03 Surreal Cubes",
     });
   }
 
@@ -59,7 +57,10 @@ export function CreationsTeaser() {
               paddingY="4"
               textVariant="label-strong-xs"
             >
-              Artistic Channels · {totalWorks}+ Works
+              <Row gap="8" vertical="center">
+                <Icon name="sparkles" size="xs" />
+                <span>Generative AI · {totalWorks}+ Works</span>
+              </Row>
             </Badge>
           </Row>
 
@@ -68,14 +69,15 @@ export function CreationsTeaser() {
           </Heading>
 
           <Text variant="body-default-m" onBackground="neutral-weak" wrap="balance">
-            Beyond client work, I curate and publish ongoing visual explorations across three
-            Telegram channels: concrete brutalism, surreal 3D motion loops, and minimalist art.
+            Beyond client work, I direct and publish ongoing Generative AI visual studies across
+            three curated Telegram channels: minimalist compositions, brutalist concrete
+            architecture, and surreal 3D motion loops.
           </Text>
 
           <Row gap="8" wrap>
-            <Tag size="s" label="01 Brutalist Architecture" />
-            <Tag size="s" label="02 Surreal Cubes" />
-            <Tag size="s" label="03 Minima Maxima" />
+            <Tag size="s" label="01 Minima Maxima" />
+            <Tag size="s" label="02 Brutalist Architecture" />
+            <Tag size="s" label="03 Surreal Cubes" />
           </Row>
 
           <Row paddingTop="4">
