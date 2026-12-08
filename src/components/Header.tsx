@@ -1,52 +1,19 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment } from "react";
 
 import { Fade, Flex, Line, Row, ToggleButton } from "@once-ui-system/core";
 
-import { routes, display, person, work, contact } from "@/resources";
+import { contact, display, person, routes, work } from "@/resources";
 import type { IconName } from "@/resources/icons";
-import { ThemeToggle } from "./ThemeToggle";
 import styles from "./Header.module.scss";
-
-type TimeDisplayProps = {
-  timeZone: string;
-  locale?: string;
-};
-
-const TimeDisplay: React.FC<TimeDisplayProps> = ({ timeZone, locale = "en-GB" }) => {
-  const [currentTime, setCurrentTime] = useState("");
-
-  useEffect(() => {
-    const updateTime = () => {
-      const now = new Date();
-      const options: Intl.DateTimeFormatOptions = {
-        timeZone,
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: false,
-      };
-      const timeString = new Intl.DateTimeFormat(locale, options).format(now);
-      setCurrentTime(timeString);
-    };
-
-    updateTime();
-    const intervalId = setInterval(updateTime, 1000);
-
-    return () => clearInterval(intervalId);
-  }, [timeZone, locale]);
-
-  return <>{currentTime}</>;
-};
-
-export default TimeDisplay;
+import { ThemeToggle } from "./ThemeToggle";
 
 const navItems: { href: string; icon: IconName; label: string; matchPath?: string }[] = [
   { href: "/#work", icon: "grid", label: work.label, matchPath: "/work" },
   { href: "/creations", icon: "sparkles", label: "Creations", matchPath: "/creations" },
-  { href: "/#contact", icon: "email", label: contact.label },
+  { href: "/#contact", icon: "email", label: contact.label, matchPath: "/contact" },
 ];
 
 export const Header = () => {
@@ -131,19 +98,7 @@ export const Header = () => {
             </Row>
           </Row>
         </Row>
-        <Flex fillWidth horizontal="end" vertical="center">
-          <Flex
-            paddingRight="12"
-            horizontal="end"
-            vertical="center"
-            textVariant="body-default-s"
-            gap="20"
-          >
-            <Flex s={{ hide: true }}>
-              {display.time && <TimeDisplay timeZone={person.location} />}
-            </Flex>
-          </Flex>
-        </Flex>
+        <Flex fillWidth horizontal="end" vertical="center" />
       </Row>
     </>
   );

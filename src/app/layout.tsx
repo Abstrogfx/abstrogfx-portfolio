@@ -2,20 +2,20 @@ import "@once-ui-system/core/css/styles.css";
 import "@once-ui-system/core/css/tokens.css";
 import "@/resources/custom.css";
 
-import type { Viewport } from "next";
 import classNames from "classnames";
+import type { Viewport } from "next";
 
+import { CookieBanner, Footer, Header, Providers, RouteGuard } from "@/components";
+import { baseURL, dataStyle, effects, fonts, home, person, style } from "@/resources";
 import {
   Background,
   Column,
   Flex,
   Meta,
-  Opacity,
+  type Opacity,
   RevealFx,
-  SpacingToken,
+  type SpacingToken,
 } from "@once-ui-system/core";
-import { Footer, Header, RouteGuard, Providers } from "@/components";
-import { baseURL, effects, fonts, style, dataStyle, home, person } from "@/resources";
 
 export async function generateMetadata() {
   return Meta.generate({
@@ -173,6 +173,7 @@ export default async function RootLayout({
             </Flex>
           </Flex>
           <Footer />
+          <CookieBanner />
         </Column>
       </Providers>
     </Flex>

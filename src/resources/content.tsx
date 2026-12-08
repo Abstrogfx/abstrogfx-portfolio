@@ -1,4 +1,14 @@
-import { About, Blog, Contact, Gallery, Home, Newsletter, Person, Social, Work } from "@/types";
+import type {
+  About,
+  Blog,
+  Contact,
+  Gallery,
+  Home,
+  Newsletter,
+  Person,
+  Social,
+  Work,
+} from "@/types";
 import { Line, Row, Text } from "@once-ui-system/core";
 
 const person: Person = {
@@ -21,12 +31,6 @@ const newsletter: Newsletter = {
 
 const social: Social = [
   {
-    name: "GitHub",
-    icon: "github",
-    link: "https://github.com/Abstrogfx",
-    essential: true,
-  },
-  {
     name: "LinkedIn",
     icon: "linkedin",
     link: "https://www.linkedin.com",
@@ -39,9 +43,15 @@ const social: Social = [
     essential: true,
   },
   {
-    name: "X",
-    icon: "twitter",
-    link: "https://x.com",
+    name: "Telegram",
+    icon: "telegram",
+    link: "https://t.me/abstrogfx",
+    essential: true,
+  },
+  {
+    name: "Behance",
+    icon: "behance",
+    link: "https://www.behance.net/Abstro_Gfx",
     essential: true,
   },
   {
@@ -102,9 +112,7 @@ const contact: Contact = {
   label: "Contact",
   headline: <>Let&apos;s build your brand.</>,
   description: (
-    <>
-      Tell me a bit about what you&apos;re working on and I&apos;ll reply with next steps.
-    </>
+    <>Tell me a bit about what you&apos;re working on and I&apos;ll reply with next steps.</>
   ),
   ctaLabel: "Send Message",
   email: person.email,

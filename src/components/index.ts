@@ -1,5 +1,6 @@
 export { Header } from "@/components/Header";
 export { Footer } from "@/components/Footer";
+export { CookieBanner } from "@/components/CookieBanner";
 export { Newsletter } from "@/components/Newsletter";
 export { ContactSection } from "@/components/ContactSection";
 export { WorkShowcase } from "@/components/work/WorkShowcase";

@@ -1,4 +1,4 @@
-import {
+import type {
   DataStyleConfig,
   DisplayConfig,
   EffectsConfig,
@@ -21,13 +21,16 @@ const routes: RoutesConfig = {
   "/about": false,
   "/work": true,
   "/creations": true,
+  "/contact": true,
+  "/privacy": true,
+  "/terms": true,
   "/blog": false,
   "/gallery": false,
 };
 
 const display: DisplayConfig = {
   location: true,
-  time: true,
+  time: false,
   themeSwitcher: true,
 };
 
