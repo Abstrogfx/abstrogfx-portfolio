@@ -1,0 +1,370 @@
+.exhibitionRoot {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 3rem;
+}
+
+/* ---------- STICKY GLASSMORPHIC CHAPTER & FILTER BAR ---------- */
+.stickyBar {
+  position: sticky;
+  top: 4.5rem;
+  z-index: 8;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: var(--radius-l);
+  border: 1px solid var(--neutral-alpha-medium);
+  background: rgba(12, 13, 17, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 16px 40px -20px rgba(0, 0, 0, 0.65);
+
+  @media (max-width: 920px) {
+    top: 0.75rem;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.625rem;
+  }
+}
+
+:global([data-theme="light"]) .stickyBar {
+  background: rgba(250, 250, 252, 0.82);
+}
+
+.chapterPills {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.chapterPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--neutral-on-background-weak);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease;
+
+  &:hover {
+    color: var(--neutral-on-background-strong);
+    background: var(--neutral-alpha-weak);
+  }
+}
+
+.chapterPillActive {
+  color: var(--neutral-on-background-strong);
+  background: var(--brand-alpha-weak);
+  border-color: var(--brand-alpha-medium);
+}
+
+.chapterNum {
+  font-family: var(--font-code), monospace;
+  font-size: 0.72rem;
+  opacity: 0.72;
+}
+
+/* ---------- CURATORIAL CHAPTER SECTION ---------- */
+.chapterSection {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding-top: 0.5rem;
+  scroll-margin-top: 9.5rem;
+}
+
+.chapterDeferred {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 640px;
+}
+
+.chapterHeaderCard {
+  width: 100%;
+  padding: 1.75rem 2rem;
+  border-radius: var(--radius-l);
+  border: 1px solid var(--neutral-alpha-weak);
+  background: var(--surface-background);
+
+  @media (max-width: 640px) {
+    padding: 1.25rem;
+  }
+}
+
+.chapterIndexBadge {
+  font-family: var(--font-code), monospace;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.25rem 0.625rem;
+  border-radius: 999px;
+  background: var(--brand-alpha-weak);
+  border: 1px solid var(--brand-alpha-medium);
+  color: var(--brand-on-background-strong);
+}
+
+/* ---------- 4-COLUMN ZERO-REFLOW MASONRY GRID ---------- */
+.masonryGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  width: 100%;
+  align-items: start;
+
+  @media (max-width: 1080px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 560px) {
+    gap: 0.75rem;
+  }
+}
+
+.masonryColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+
+  @media (max-width: 560px) {
+    gap: 0.75rem;
+  }
+}
+
+.artCard {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  border-radius: var(--radius-m);
+  border: 1px solid var(--neutral-alpha-weak);
+  background: var(--neutral-alpha-weak);
+  overflow: hidden;
+  cursor: pointer;
+  text-align: left;
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease,
+    box-shadow 260ms ease;
+
+  &:hover {
+    transform: translateY(-3px);
+    border-color: var(--neutral-alpha-medium);
+    box-shadow: 0 18px 38px -20px rgba(0, 0, 0, 0.72);
+
+    .artThumb {
+      transform: scale(1.035);
+    }
+
+    .cardHoverCaption {
+      opacity: 1;
+    }
+  }
+}
+
+.artMediaBox {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.artThumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hoverVideoOverlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  background: transparent;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.hoverVideoReady {
+  opacity: 1;
+}
+
+@keyframes videoFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.videoPill {
+  position: absolute;
+  top: 0.625rem;
+  right: 0.625rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(8, 10, 14, 0.74);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-family: var(--font-code), monospace;
+  font-size: 0.7rem;
+  font-weight: 500;
+  line-height: 1.2;
+  pointer-events: none;
+}
+
+.cardHoverCaption {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 2;
+  padding: 1.5rem 0.75rem 0.65rem;
+  background: linear-gradient(to top, rgba(6, 8, 12, 0.86) 0%, transparent 100%);
+  color: #f4f4f5;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  opacity: 0;
+  transition: opacity 200ms ease;
+  pointer-events: none;
+}
+
+.emptyChannelBox {
+  width: 100%;
+  padding: 2.5rem 1.5rem;
+  border-radius: var(--radius-l);
+  border: 1px dashed var(--neutral-alpha-medium);
+  background: var(--surface-background);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  text-align: center;
+}
+
+/* ---------- HIGH-END DARK ARTISTIC LIGHTBOX ---------- */
+.lightboxBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  background: rgba(4, 6, 10, 0.94);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.25rem 1.5rem;
+  animation: videoFadeIn 180ms ease both;
+
+  @media (max-width: 640px) {
+    padding: 0.875rem;
+  }
+}
+
+.lightboxTopBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  z-index: 2;
+}
+
+.lightboxStage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 3.25rem;
+
+  @media (max-width: 640px) {
+    padding: 0.5rem 0;
+  }
+}
+
+.lightboxNavPrev,
+.lightboxNavNext {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+
+  @media (max-width: 640px) {
+    top: auto;
+    bottom: 0.5rem;
+    transform: none;
+  }
+}
+
+.lightboxNavPrev {
+  left: 0.25rem;
+
+  @media (max-width: 640px) {
+    left: 0.5rem;
+  }
+}
+
+.lightboxNavNext {
+  right: 0.25rem;
+
+  @media (max-width: 640px) {
+    right: 0.5rem;
+  }
+}
+
+.lightboxMedia {
+  max-width: min(90vw, 1120px);
+  max-height: 76vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: var(--radius-m);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.82);
+  background: #08090c;
+}
+
+.lightboxBottomBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-top: 0.5rem;
+  z-index: 2;
+}

@@ -45,6 +45,7 @@ export default TimeDisplay;
 
 const navItems: { href: string; icon: IconName; label: string; matchPath?: string }[] = [
   { href: "/#work", icon: "grid", label: work.label, matchPath: "/work" },
+  { href: "/creations", icon: "sparkles", label: "Creations", matchPath: "/creations" },
   { href: "/#contact", icon: "email", label: contact.label },
 ];
 

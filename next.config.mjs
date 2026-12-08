@@ -5,10 +5,14 @@ const withMDX = mdx({
   options: {},
 });
 
+const isProdBuild = process.env.NODE_ENV === "production";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  output: "export",
-  pageExtensions: ["ts", "tsx", "js", "jsx", "md", "mdx"],
+  ...(isProdBuild ? { output: "export" } : {}),
+  pageExtensions: isProdBuild
+    ? ["ts", "tsx", "js", "jsx", "md", "mdx"]
+    : ["dev.ts", "ts", "tsx", "js", "jsx", "md", "mdx"],
   transpilePackages: ["next-mdx-remote"],
   images: {
     unoptimized: true,

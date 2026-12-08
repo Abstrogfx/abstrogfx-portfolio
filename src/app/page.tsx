@@ -10,7 +10,7 @@ import {
   Text,
 } from "@once-ui-system/core";
 import { baseURL, home, person } from "@/resources";
-import { ContactSection, WorkShowcase } from "@/components";
+import { ContactSection, CreationsTeaser, WorkShowcase } from "@/components";
 
 export async function generateMetadata() {
   const metadata = Meta.generate({
@@ -92,9 +92,14 @@ export default function Home() {
         </Column>
       </Column>
 
-      {/* Work Section (5 Animated Category Tabs) */}
+      {/* Work Section */}
       <RevealFx translateY="16" delay={400} fillWidth>
         <WorkShowcase />
+      </RevealFx>
+
+      {/* Creations Exhibition Teaser */}
+      <RevealFx translateY="16" delay={450} fillWidth>
+        <CreationsTeaser />
       </RevealFx>
 
       {/* Contact Section */}

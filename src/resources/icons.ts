@@ -20,6 +20,8 @@ import {
   HiShare,
   HiArrowsPointingOut,
   HiChevronDown,
+  HiChevronLeft,
+  HiChevronRight,
   HiCheck,
 } from "react-icons/hi2";
 
@@ -89,6 +91,8 @@ export const iconLibrary = {
   share: HiShare,
   expand: HiArrowsPointingOut,
   chevronDown: HiChevronDown,
+  chevronLeft: HiChevronLeft,
+  chevronRight: HiChevronRight,
   check: HiCheck,
 } satisfies Record<string, IconType>;
 

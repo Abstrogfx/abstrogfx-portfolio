@@ -3,6 +3,8 @@ export { Footer } from "@/components/Footer";
 export { Newsletter } from "@/components/Newsletter";
 export { ContactSection } from "@/components/ContactSection";
 export { WorkShowcase } from "@/components/work/WorkShowcase";
+export { CreationsExhibition } from "@/components/creations/CreationsExhibition";
+export { CreationsTeaser } from "@/components/creations/CreationsTeaser";
 export { ProjectCard } from "@/components/ProjectCard";
 export { HeadingLink } from "@/components/HeadingLink";
 export { RouteGuard } from "@/components/RouteGuard";
