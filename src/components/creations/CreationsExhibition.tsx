@@ -346,6 +346,9 @@ export function CreationsExhibition() {
                             key={cardKey}
                             type="button"
                             className={styles.artCard}
+                            draggable={false}
+                            onContextMenu={(e) => e.preventDefault()}
+                            onDragStart={(e) => e.preventDefault()}
                             onMouseEnter={() => handleCardMouseEnter(cardKey, isVideo)}
                             onMouseLeave={clearHoverVideo}
                             onClick={() => {
@@ -361,6 +364,7 @@ export function CreationsExhibition() {
                             <div
                               className={styles.artMediaBox}
                               style={{ aspectRatio: toCssAspectRatio(item.aspectRatio) }}
+                              onContextMenu={(e) => e.preventDefault()}
                             >
                               <img
                                 src={thumbUrl}
@@ -370,6 +374,8 @@ export function CreationsExhibition() {
                                 }
                                 loading="lazy"
                                 decoding="async"
+                                draggable={false}
+                                onContextMenu={(e) => e.preventDefault()}
                                 className={styles.artThumb}
                               />
 
@@ -382,6 +388,11 @@ export function CreationsExhibition() {
                                     item.postId,
                                   )}
                                   onPlaying={() => setHoverVideoPlaying(true)}
+                                  onContextMenu={(e) => e.preventDefault()}
+                                  controlsList="nodownload noplaybackrate noremoteplayback"
+                                  disablePictureInPicture
+                                  disableRemotePlayback
+                                  draggable={false}
                                   autoPlay
                                   muted
                                   loop
@@ -389,6 +400,13 @@ export function CreationsExhibition() {
                                   preload="metadata"
                                 />
                               )}
+
+                              <span
+                                className={styles.mediaShield}
+                                aria-hidden="true"
+                                onContextMenu={(e) => e.preventDefault()}
+                                onDragStart={(e) => e.preventDefault()}
+                              />
 
                               {isVideo && (
                                 <span className={styles.videoPill}>
@@ -470,6 +488,7 @@ export function CreationsExhibition() {
             aria-modal="true"
             aria-label={`${lightbox.channel.title} artwork #${activeLightboxItem.postId}`}
             onClick={() => setLightbox(null)}
+            onContextMenu={(e) => e.preventDefault()}
           >
             <div
               className={styles.lightboxTopBar}
@@ -538,28 +557,46 @@ export function CreationsExhibition() {
                     lightbox.channel.handle,
                     activeLightboxItem.postId,
                   )}
+                  controlsList="nodownload noplaybackrate noremoteplayback"
+                  disablePictureInPicture
+                  disableRemotePlayback
+                  draggable={false}
                   autoPlay
                   loop
                   muted
                   controls
                   playsInline
                   onClick={(e) => e.stopPropagation()}
+                  onContextMenu={(e) => e.preventDefault()}
                 />
               ) : (
-                <img
-                  key={`${lightbox.channel.handle}-${activeLightboxItem.postId}`}
-                  className={styles.lightboxMedia}
-                  src={getTelegramMediaUrl(
-                    "full",
-                    lightbox.channel.handle,
-                    activeLightboxItem.postId,
-                  )}
-                  alt={
-                    activeLightboxItem.caption ||
-                    `${lightbox.channel.title} post #${activeLightboxItem.postId}`
-                  }
+                <div
+                  className={styles.lightboxImageWrap}
                   onClick={(e) => e.stopPropagation()}
-                />
+                  onContextMenu={(e) => e.preventDefault()}
+                >
+                  <img
+                    key={`${lightbox.channel.handle}-${activeLightboxItem.postId}`}
+                    className={`${styles.lightboxMedia} ${styles.lightboxImageProtected}`}
+                    src={getTelegramMediaUrl(
+                      "full",
+                      lightbox.channel.handle,
+                      activeLightboxItem.postId,
+                    )}
+                    alt={
+                      activeLightboxItem.caption ||
+                      `${lightbox.channel.title} post #${activeLightboxItem.postId}`
+                    }
+                    draggable={false}
+                    onContextMenu={(e) => e.preventDefault()}
+                  />
+                  <span
+                    className={styles.mediaShield}
+                    aria-hidden="true"
+                    onContextMenu={(e) => e.preventDefault()}
+                    onDragStart={(e) => e.preventDefault()}
+                  />
+                </div>
               )}
 
               {lightbox.items.length > 1 && (

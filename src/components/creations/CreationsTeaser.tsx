@@ -12,10 +12,11 @@ export function CreationsTeaser() {
   const channels = typedGallery.channels;
   const totalWorks = channels.reduce((sum, c) => sum + c.counts.total, 0);
 
-  // Pick 3 crisp preview thumbnails from the indexed channels (2 brutalist + 1 surreal cube).
+  // Pick 1 preview thumbnail from each of the 3 channels (falling back if empty).
   const previewSamples: { channel: string; postId: number; label: string }[] = [];
   const brutalist = channels.find((c) => c.handle === "BrutalistArchitecture");
   const cubes = channels.find((c) => c.handle === "SurrealCubes");
+  const minima = channels.find((c) => c.handle === "MinimaMaxima");
 
   if (brutalist?.items[0]) {
     previewSamples.push({
@@ -28,10 +29,16 @@ export function CreationsTeaser() {
     previewSamples.push({
       channel: cubes.handle,
       postId: cubes.items[0].postId,
-      label: "02 Cubes 3D",
+      label: "02 Surreal Cubes",
     });
   }
-  if (brutalist?.items[2]) {
+  if (minima?.items[0]) {
+    previewSamples.push({
+      channel: minima.handle,
+      postId: minima.items[0].postId,
+      label: "03 Minima Maxima",
+    });
+  } else if (brutalist?.items[2]) {
     previewSamples.push({
       channel: brutalist.handle,
       postId: brutalist.items[2].postId,
@@ -85,6 +92,8 @@ export function CreationsTeaser() {
                 key={`${sample.channel}-${sample.postId}`}
                 href="/creations"
                 className={styles.previewTile}
+                draggable={false}
+                onContextMenu={(e) => e.preventDefault()}
                 aria-label={`View ${sample.label} in Creations Gallery`}
               >
                 <img
@@ -92,6 +101,13 @@ export function CreationsTeaser() {
                   alt={sample.label}
                   loading="lazy"
                   decoding="async"
+                  draggable={false}
+                  onContextMenu={(e) => e.preventDefault()}
+                />
+                <span
+                  className={styles.previewShield}
+                  aria-hidden="true"
+                  onContextMenu={(e) => e.preventDefault()}
                 />
                 <span className={styles.previewBadge}>{sample.label}</span>
               </Link>

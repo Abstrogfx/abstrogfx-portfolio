@@ -96,21 +96,25 @@ function truncate(text, max) {
   return `${(lastSpace > max * 0.6 ? cut.slice(0, lastSpace) : cut).trimEnd()}...`;
 }
 
-/** Converts a CSS padding-top percentage (height / width * 100) to a clean "w/h" ratio. */
-function paddingToAspectRatio(paddingPercent) {
-  if (!Number.isFinite(paddingPercent) || paddingPercent <= 0) return null;
-  const value = 100 / paddingPercent; // width / height
+/** Converts a numeric width/height ratio into a clean "w/h" string. */
+function ratioToAspectString(value) {
+  if (!Number.isFinite(value) || value <= 0) return null;
 
   for (const [w, h] of COMMON_RATIOS) {
-    if (Math.abs(value - w / h) / (w / h) < 0.02) return `${w}/${h}`;
+    if (Math.abs(value - w / h) / (w / h) < 0.025) return `${w}/${h}`;
   }
 
-  // Uncommon ratio: express as 1000/x, reduced by gcd.
   const width = 1000;
-  const height = Math.round(1000 / value);
+  const height = Math.max(1, Math.round(1000 / value));
   const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
   const d = gcd(width, height);
   return `${width / d}/${height / d}`;
+}
+
+/** Converts a CSS padding-top percentage (height / width * 100) to a clean "w/h" ratio. */
+function paddingToAspectRatio(paddingPercent) {
+  if (!Number.isFinite(paddingPercent) || paddingPercent <= 0) return null;
+  return ratioToAspectString(100 / paddingPercent);
 }
 
 /**
@@ -172,11 +176,18 @@ function parseMessage(chunk, handle) {
     );
     const duration = isVideo && durationMatch ? durationMatch[1].trim() : null;
 
-    // Ratio lives in padding-top on .tgme_widget_message_photo (photos)
-    // or .tgme_widget_message_video_wrap (videos).
+    // Ratio can come from data-ratio="w/h" (grouped albums), padding-top: X%
+    // (single photos/videos), or explicit width/height px in inline styles.
+    const dataRatioMatch = attrs.match(/data-ratio="([\d.]+)"/);
     const paddingMatch = (attrs + inner).match(/padding-top:\s*([\d.]+)%/);
+    const sizeMatch = attrs.match(/width:\s*([\d.]+)px;[^"]*?height:\s*([\d.]+)px/);
+
     const aspectRatio =
+      (dataRatioMatch && ratioToAspectString(Number(dataRatioMatch[1]))) ||
       (paddingMatch && paddingToAspectRatio(Number(paddingMatch[1]))) ||
+      (sizeMatch &&
+        Number(sizeMatch[2]) > 0 &&
+        ratioToAspectString(Number(sizeMatch[1]) / Number(sizeMatch[2]))) ||
       (isVideo ? "1/1" : "4/5");
 
     seenIds.add(postId);

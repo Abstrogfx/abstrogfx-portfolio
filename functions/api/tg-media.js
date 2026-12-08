@@ -75,7 +75,7 @@ export async function onRequestGet(context) {
     return cachedResponse;
   }
 
-  const embedUrl = `https://t.me/${canonicalChannel}/${postId}?embed=1&mode=tme`;
+  const embedUrl = `https://t.me/${canonicalChannel}/${postId}?embed=1&mode=tme&single=1`;
   const embedRes = await fetch(embedUrl, {
     headers: {
       "User-Agent": "Mozilla/5.0 (compatible; AbstrogfxGalleryProxy/1.0)",
