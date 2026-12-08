@@ -1,5 +1,5 @@
 import { Column, Meta, Schema } from "@once-ui-system/core";
-import { baseURL, person, work } from "@/resources";
+import { baseURL, home, person, work } from "@/resources";
 import { WorkShowcase } from "@/components";
 
 export async function generateMetadata() {
@@ -7,7 +7,7 @@ export async function generateMetadata() {
     title: work.title,
     description: work.description,
     baseURL: baseURL,
-    image: `/api/og/generate?title=${encodeURIComponent(work.title)}`,
+    image: home.image,
     path: work.path,
   });
   return { ...metadata, alternates: { canonical: metadata.openGraph.url } };
@@ -22,7 +22,7 @@ export default function Work() {
         path={work.path}
         title={work.title}
         description={work.description}
-        image={`/api/og/generate?title=${encodeURIComponent(work.title)}`}
+        image={home.image}
         author={{
           name: person.name,
           url: baseURL,

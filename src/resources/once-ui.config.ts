@@ -14,7 +14,7 @@ import {
 import { home, person, social } from "./content";
 
 // IMPORTANT: Replace with your own domain address - it's used for SEO in meta tags and schema
-const baseURL: string = "https://abstrogfx.com";
+const baseURL: string = "https://www.abstrogfx.com";
 
 const routes: RoutesConfig = {
   "/": true,
